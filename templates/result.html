@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Course Recommendations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body, html {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #f0f4f8;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* Particle background */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-1000px) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 50px;
+      border-radius: 24px;
+      box-shadow:
+        0 8px 32px 0 rgba(31, 38, 135, 0.15),
+        0 0 20px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f0f4f8;
+      animation: fadeInUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes fadeInUp {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 2.4rem;
+      margin-bottom: 40px;
+      color: #ffffff;
+      text-align: center;
+      position: relative;
+      padding-bottom: 15px;
+    }
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 3px;
+    }
+    .highlight {
+      color: #88aaff;
+      font-weight: 700;
+      display: inline-block;
+      padding: 0 5px;
+      background: rgba(136, 170, 255, 0.15);
+      border-radius: 4px;
+    }
+
+    .skills-wrapper {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      flex: 1 1 320px;
+      border-radius: 16px;
+      padding: 30px 35px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+      color: #d0e8ff;
+      transition: all 0.3s ease;
+      animation: slideUp 0.6s ease forwards;
+      min-width: 280px;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    /* Remove scroll for extracted skills, allow full expansion */
+    .card.extracted-skills {
+      max-height: none !important;
+      overflow-y: visible !important;
+    }
+
+    /* Missing skills card keeps scroll */
+    .card.missing-skills {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .card h2 {
+      margin-bottom: 22px;
+      font-weight: 600;
+      color: #88aaff;
+      border-bottom: 2px solid rgba(136, 170, 255, 0.5);
+      padding-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card h2 i {
+      font-size: 1.2rem;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-right: 8px;
+    }
+    ul li {
+      background: rgba(255, 255, 255, 0.2);
+      color: #e1e6f7;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      user-select:none;
+      transition: all 0.2s ease;
+    }
+    ul li:hover {
+      background: rgba(136, 170, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    @keyframes slideUp {
+      from {opacity: 0; transform: translateY(25px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    /* Courses list grid */
+    .courses-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .course-card {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(94, 127, 214, 0.25);
+      transition: all 0.3s ease;
+      color: #b3c1f4;
+      font-weight: 600;
+      font-size: 1.05rem;
+      user-select:none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .course-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(to bottom, #667eea, #764ba2);
+    }
+    .course-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(94, 127, 214, 0.45);
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .course-card a {
+      text-decoration: none;
+      color: #7a95ff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .course-card a i {
+      font-size: 1.2rem;
+      color: #88aaff;
+    }
+    .course-card a:hover {
+      color: #a9c9ff;
+    }
+    .course-card a:hover i {
+      transform: translateX(3px);
+    }
+
+    /* Back button */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 50px auto 0;
+      padding: 14px 32px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 40px;
+      text-decoration: none;
+      box-shadow: 0 7px 25px #5875f299;
+      transition: all 0.3s ease;
+      user-select:none;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .back-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+    .back-btn:hover {
+      background: linear-gradient(90deg, #764ba2, #667eea);
+      box-shadow: 0 10px 35px #405adfcc;
+      transform: translateY(-2px);
+    }
+    .back-btn:hover::before {
+      left: 100%;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: #5e7fd6aa;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 30px 25px;
+        margin: 20px;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      .skills-wrapper {
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+      }
+      .card {
+        max-height: none;
+        width: 100%;
+      }
+      .courses-list {
+        max-height: none;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px 20px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .card {
+        padding: 25px;
+      }
+      .back-btn {
+        width: 100%;
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particle background -->
+  <div class="particles" id="particles-js"></div>
+
+  <div class="container">
+    <h1>Recommended Courses for: <span class="highlight">{{ role }}</span></h1>
+
+    <div class="skills-wrapper">
+      <div class="card extracted-skills">
+        <h2><i class="fas fa-tools"></i> Extracted Skills</h2>
+        <ul>
+          {% for skill in skills %}
+            <li>{{ skill }}</li>
+          {% else %}
+            <li>No skills extracted.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card missing-skills">
+        <h2><i class="fas fa-exclamation-circle"></i> Missing Skills</h2>
+        <ul>
+          {% set default_missing_skills = {
+            "Data Scientist": ["Machine Learning", "Deep Learning",  "Statistics", "Data Visualization"],
+            "Machine Learning Engineer": ["TensorFlow", "PyTorch", "Cloud Computing", "Model Deployment", "MLOps"],
+            "Software Developer": ["Data Structures", "Algorithms",  "System Design", "Testing"],
+            "Web Developer": [ "JavaScript", "Responsive Design", "Frontend Frameworks", "Web Performance"],
+            "Frontend Developer": [ "UI Design", "State Management", "Web Accessibility"],
+            "Backend Developer": ["Databases", "API Design", "Security", "Caching", "Microservices"],
+            "DevOps Engineer": ["Docker", "Kubernetes", "CI/CD", "Infrastructure as Code", "Monitoring"],
+            "Business Analyst": [ "Data Visualization", "Stakeholder Management", "Requirements Analysis", "Process Modeling"],
+            "UI/UX Designer": ["Figma", "User Research", "Prototyping", "Interaction Design", "Usability Testing"],
+            "Cybersecurity Analyst": ["Network Security", "Penetration Testing", "Encryption", "Incident Response", "Threat Analysis"]
+          } %}
+          {% if missing_skills %}
+            {% for skill in missing_skills %}
+              <li>{{ skill }}</li>
+            {% endfor %}
+          {% else %}
+            {% for skill in default_missing_skills.get(role, ["Skill data unavailable"]) %}
+              <li>{{ skill }}</li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="max-height: none;">
+      <h2><i class="fas fa-graduation-cap"></i> Course Recommendations</h2>
+      {% if recommendations %}
+        <div class="courses-list">
+          {% for course in recommendations[:6] %}
+            <div class="course-card">
+              <a href="{{ course.url }}" target="_blank" rel="noopener noreferrer" title="{{ course.course_name }}">
+                <i class="fas fa-external-link-alt"></i> {{ course.course_name }}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No courses matched your skills and role.</p>
+      {% endif %}
+    </div>
+
+    <a class="back-btn" href="{{ url_for('index') }}">
+      <i class="fas fa-arrow-left"></i> Back to Upload
+    </a>
+  </div>
+
+  <script>
+    // Create particles for background
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles-js');
+      const particleCount = 60;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random properties
+        const size = Math.random() * 5 + 1;
+        const posX = Math.random() * window.innerWidth;
+        const posY = Math.random() * window.innerHeight;
+        const delay = Math.random() * 10;
+        const duration = Math.random() * 20 + 10;
+        const opacity = Math.random() * 0.5 + 0.1;
+        
+        // Apply styles
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}px`;
+        particle.style.top = `${posY}px`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.opacity = opacity;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Initialize particles when DOM is loaded
+    document.addEventListener('DOMContentLoaded', createParticles);
+  </script>
+
+</body>
+</html>

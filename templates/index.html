@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Resume to course 
+recommender
+ system</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    /* Reset */
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body, html {
+      height: 100%;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #f0f4f8;
+      user-select: none;
+    }
+
+    /* New Geometric Background */
+    .geometric-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      overflow: hidden;
+    }
+    
+    .geometric-shape {
+      position: absolute;
+      opacity: 0.08;
+      border-radius: 50%;
+      filter: blur(1px);
+      background: linear-gradient(45deg, #667eea, #764ba2);
+    }
+    
+    /* Create various geometric shapes */
+    .shape1 {
+      width: 300px;
+      height: 300px;
+      top: -150px;
+      right: -150px;
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    }
+    
+    .shape2 {
+      width: 400px;
+      height: 400px;
+      bottom: -200px;
+      left: -200px;
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    }
+    
+    .shape3 {
+      width: 200px;
+      height: 200px;
+      top: 30%;
+      right: 20%;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    }
+
+    /* Floating course icons */
+    .floating-icon {
+      position: absolute;
+      font-size: 30px;
+      opacity: 0.15;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      user-select:none;
+      pointer-events:none;
+      color: #a9c9ff;
+      filter: drop-shadow(0 0 5px rgba(169, 201, 255, 0.3));
+      z-index: -1;
+    }
+
+    /* Different positions, sizes, and animations */
+    .icon1 {
+      top: 15%;
+      left: 10%;
+      animation: floatUpDown 12s ease-in-out infinite;
+      animation-delay: 0s;
+    }
+    .icon2 {
+      top: 35%;
+      left: 80%;
+      font-size: 40px;
+      animation: floatUpDown 16s ease-in-out infinite reverse;
+      animation-delay: 2s;
+    }
+    .icon3 {
+      top: 75%;
+      left: 20%;
+      animation: floatUpDown 14s ease-in-out infinite;
+      animation-delay: 4s;
+    }
+    .icon4 {
+      top: 50%;
+      left: 55%;
+      font-size: 35px;
+      animation: floatUpDown 18s ease-in-out infinite reverse;
+      animation-delay: 6s;
+    }
+    .icon5 {
+      top: 85%;
+      left: 75%;
+      font-size: 25px;
+      animation: floatUpDown 13s ease-in-out infinite;
+      animation-delay: 1s;
+    }
+    .icon6 {
+      top: 25%;
+      left: 65%;
+      font-size: 28px;
+      animation: floatUpDown 15s ease-in-out infinite reverse;
+      animation-delay: 3s;
+    }
+
+    @keyframes floatUpDown {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(5deg); }
+    }
+
+    /* Form container */
+    .form-container {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 40px 50px;
+      box-shadow:
+        0 8px 32px 0 rgba(31, 38, 135, 0.15),
+        0 0 20px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: 450px;
+      width: 100%;
+      position: relative;
+      animation: slideIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      color: #f0f4f8;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(50px) rotateX(15deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+      }
+    }
+
+    /* Page title */
+    .form-container h1 {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 2.2rem;
+      margin-bottom: 30px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      position: relative;
+      padding-bottom: 15px;
+    }
+    .form-container h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 3px;
+    }
+
+    /* Floating labels form style */
+    .input-group {
+      position: relative;
+      margin-bottom: 30px;
+    }
+    input[type="file"] {
+      padding: 8px;
+      background: transparent;
+      color: #f0f4f8;
+      font-size: 1rem;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+      width: 100%;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    input[type="file"]:focus {
+      border-color: #88aaff;
+      box-shadow: 0 2px 0 0 rgba(136, 170, 255, 0.3);
+    }
+
+    input[type="text"],
+    select {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+      outline: none;
+      width: 100%;
+      font-size: 1rem;
+      color: #f0f4f8;
+      padding: 12px 0 8px 0;
+      transition: all 0.3s ease;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(255,255,255,0.5) 50%),
+        linear-gradient(135deg, rgba(255,255,255,0.5) 50%, transparent 50%);
+      background-position:
+        calc(100% - 20px) calc(1em + 4px),
+        calc(100% - 15px) calc(1em + 4px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #88aaff;
+      box-shadow: 0 2px 0 0 rgba(136, 170, 255, 0.3);
+    }
+
+    /* Placeholder option text color */
+    select option[disabled] {
+      color: #aaa;
+    }
+
+    /* Change label color only when a valid value is selected or focused */
+    select:focus ~ label,
+    select:not([value=""]):not(:focus) ~ label {
+      top: -18px;
+      font-size: 0.75rem;
+      color: #88aaff;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hide label if select has no value and is not focused */
+    select[value=""] ~ label,
+    select:invalid ~ label {
+      top: 12px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* For compatibility, ensure empty string is default */
+    select:invalid {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Fix dropdown text color when not focused */
+    select option {
+      color: #222;
+      background: #f0f4f8;
+    }
+
+    label {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.6);
+      pointer-events: none;
+      transition: 0.3s ease all;
+      user-select: none;
+    }
+
+    /* Animate label up on focus or when input has text */
+    input:focus ~ label,
+    input:not(:placeholder-shown) ~ label,
+    select:focus ~ label,
+    select:valid ~ label {
+      top: -18px;
+      font-size: 0.75rem;
+      color: #88aaff;
+      letter-spacing: 0.5px;
+    }
+
+    /* Button style */
+    button {
+      width: 100%;
+      padding: 16px 0;
+      border-radius: 30px;
+      border: none;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(118, 75, 162, 0.4);
+      transition: all 0.3s ease;
+      user-select: none;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+    
+    button:hover {
+      background: linear-gradient(90deg, #764ba2, #667eea);
+      box-shadow: 0 6px 25px rgba(118, 75, 162, 0.6);
+      transform: translateY(-2px);
+    }
+    
+    button:hover::before {
+      left: 100%;
+    }
+
+    /* Alert messages styling */
+    .alert {
+      background-color: rgba(244, 67, 54, 0.9);
+      padding: 14px 15px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 0 15px rgba(244, 67, 54, 0.3);
+      font-weight: 600;
+      color: white;
+      text-align: center;
+      user-select: none;
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-1px); }
+      20%, 80% { transform: translateX(2px); }
+      30%, 50%, 70% { transform: translateX(-4px); }
+      40%, 60% { transform: translateX(4px); }
+    }
+
+    /* Show uploaded file name */
+    #file-name {
+      color: #88aaff;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      user-select: text;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+    }
+    
+    #file-name i {
+      margin-right: 8px;
+      font-size: 1rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .form-container {
+        padding: 30px;
+        max-width: 90%;
+      }
+      
+      .form-container h1 {
+        font-size: 1.8rem;
+      }
+      
+      .shape1, .shape2, .shape3 {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- New Geometric Background -->
+  <div class="geometric-background">
+    <div class="geometric-shape shape1"></div>
+    <div class="geometric-shape shape2"></div>
+    <div class="geometric-shape shape3"></div>
+  </div>
+
+  <!-- Floating icons -->
+  <div class="floating-icon icon1" title="Book 📚">📚</div>
+  <div class="floating-icon icon2" title="Laptop 💻">💻</div>
+  <div class="floating-icon icon3" title="Graduation Cap 🎓">🎓</div>
+  <div class="floating-icon icon4" title="Code 🖥️">🖥️</div>
+  <div class="floating-icon icon5" title="Lightbulb 💡">💡</div>
+  <div class="floating-icon icon6" title="Algorithm 📊">📊</div>
+
+  <form class="form-container" method="post" enctype="multipart/form-data" novalidate>
+    <h1>Resume to course 
+recommender
+ system</h1>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert">
+        {% for message in messages %}
+          <p>{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="input-group">
+      <input type="file" id="resume" name="resume" accept=".pdf" required placeholder=" " />
+      <label for="resume">Select Resume PDF</label>
+      <div id="file-name" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <div class="input-group">
+      <select id="role" name="role" required value="">
+        <option value="" disabled selected hidden>Select Desired Role</option>
+        <option>Data Scientist</option>
+        <option>Machine Learning Engineer</option>
+        <option>Software Developer</option>
+        <option>Web Developer</option>
+        <option>Frontend Developer</option>
+        <option>Backend Developer</option>
+        <option>Full Stack Developer</option>
+        <option>DevOps Engineer</option>
+        <option>Cloud Architect</option>
+        <option>Business Analyst</option>
+        <option>UI/UX Designer</option>
+        <option>Cybersecurity Analyst</option>
+        <option>Product Manager</option>
+      </select>
+      <label for="role">Select Desired Role</label>
+    </div>
+
+    <button type="submit" aria-label="Get Course Recommendations">
+      <i class="fas fa-rocket" style="margin-right: 8px;"></i> Get Recommendations
+    </button>
+  </form>
+
+  <script>
+    // File input display
+    const fileInput = document.getElementById('resume');
+    const fileNameDisplay = document.getElementById('file-name');
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        fileNameDisplay.innerHTML = `<i class="fas fa-file-pdf"></i> Uploaded: ${fileInput.files[0].name}`;
+      } else {
+        fileNameDisplay.innerHTML = '';
+      }
+    });
+  </script>
+
+</body>
+</html>
